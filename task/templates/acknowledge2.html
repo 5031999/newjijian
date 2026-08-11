@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审查标准查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar {
+            width: 340px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f8f9fa 100%);
+            border-right: 2px solid #e0e0e0;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-content {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .nav-section-title:hover {
+            color: #667eea;
+            background: linear-gradient(to right, #f0f4ff, #ffffff);
+            border-left-color: #667eea;
+            padding-left: 24px;
+        }
+
+        .nav-section-title.active {
+            color: #667eea;
+            background: linear-gradient(to right, #e8eeff, #ffffff);
+            border-left-color: #667eea;
+        }
+
+        .nav-arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+            color: #95a5a6;
+        }
+
+        .nav-arrow.rotated {
+            transform: rotate(90deg);
+        }
+
+        .nav-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: #f8f9fa;
+        }
+
+        .nav-items.expanded {
+            max-height: 1000px;
+        }
+
+        .sub-section {
+            margin: 0;
+        }
+
+        .sub-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #34495e;
+            padding: 10px 20px 10px 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #ecf0f1, #f8f9fa);
+        }
+
+        .sub-section-title:hover {
+            color: #667eea;
+            background: linear-gradient(to right, #dfe6e9, #ecf0f1);
+            border-left-color: #74b9ff;
+            padding-left: 40px;
+        }
+
+        .sub-section-title.active {
+            color: #667eea;
+            background: linear-gradient(to right, #d5e8ff, #ecf0f1);
+            border-left-color: #667eea;
+        }
+
+        .sub-section-arrow {
+            font-size: 10px;
+            transition: transform 0.3s ease;
+            color: #95a5a6;
+        }
+
+        .sub-section-arrow.rotated {
+            transform: rotate(90deg);
+        }
+
+        .sub-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: #fafbfc;
+        }
+
+        .sub-items.expanded {
+            max-height: 1000px;
+        }
+
+        .nav-item {
+            padding: 10px 20px 10px 50px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            line-height: 1.6;
+            background: white;
+        }
+
+        .nav-item:hover {
+            color: #667eea;
+            background: linear-gradient(to right, #f0f4ff, #ffffff);
+            border-left-color: #a29bfe;
+            padding-left: 55px;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            background: linear-gradient(to right, #e8eeff, #f0f4ff);
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+        .content {
+            margin-left: 340px;
+            flex: 1;
+            padding: 50px;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .content-placeholder {
+            text-align: center;
+            color: #7f8c8d;
+            padding-top: 150px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .placeholder-icon {
+            font-size: 100px;
+            margin-bottom: 25px;
+            opacity: 0.6;
+        }
+
+        .placeholder-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .placeholder-subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 35px;
+        }
+
+        .placeholder-tips {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 25px;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .content-display {
+            background: white;
+            border-radius: 12px;
+            padding: 45px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            max-width: 950px;
+            animation: slideIn 0.4s ease-out;
+            border: 1px solid #e0e0e0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .content-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            padding-bottom: 18px;
+            border-bottom: 3px solid;
+            border-image: linear-gradient(to right, #667eea, #764ba2) 1;
+        }
+
+        .content-text {
+            font-size: 16px;
+            line-height: 2;
+            color: #34495e;
+            text-align: justify;
+            white-space: pre-wrap; /* 核心：保留换行符和空格 */
+            word-wrap: break-word;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .empty-content {
+            color: #95a5a6;
+            font-style: italic;
+            padding: 40px;
+            text-align: center;
+            font-size: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 240px;
+            }
+
+            .content {
+                margin-left: 240px;
+                padding: 25px;
+            }
+
+            .content-title {
+                font-size: 22px;
+            }
+
+            .content-text {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">📚 审查质量评查标准</div>
+            </div>
+            <div class="sidebar-content">
+                {% if structured_data %}
+                    {% for catalog, data in structured_data.items %}
+                    <div class="nav-section">
+                        <div class="nav-section-title" onclick="toggleCatalog(this)">
+                            <span>{{ data.title }}</span>
+                            <span class="nav-arrow">▶</span>
+                        </div>
+                        <div class="nav-items">
+                            {% if data.subsections %}
+                                {% for sub_catalog, sub_data in data.subsections.items %}
+                                <div class="sub-section">
+                                    <div class="sub-section-title" onclick="toggleSubSection(this)">
+                                        <span>{{ sub_data.title }}</span>
+                                        <span class="sub-section-arrow">▶</span>
+                                    </div>
+                                    <div class="sub-items">
+                                        {% for item in sub_data.items %}
+                                        <div class="nav-item"
+                                             data-id="{{ item.id }}"
+                                             data-title="{{ item.title }}"
+                                             data-content="{{ item.content|escapejs }}"
+                                             onclick="showContent(this)">
+                                            {{ item.title }}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+
+                            {% if data.direct_items %}
+                                {% for item in data.direct_items %}
+                                <div class="nav-item"
+                                     data-id="{{ item.id }}"
+                                     data-title="{{ item.title }}"
+                                     data-content="{{ item.content|escapejs }}"
+                                     onclick="showContent(this)">
+                                    {{ item.title }}
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="padding: 30px 20px; color: #95a5a6; text-align: center;">
+                        暂无目录数据
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="content" id="content-area">
+            <div class="content-placeholder">
+                <div class="placeholder-icon">📖</div>
+                <div class="placeholder-title">审查质量评查标准查询</div>
+                <div class="placeholder-subtitle">专业、便捷的案例知识检索平台</div>
+                <div class="placeholder-tips">← 请点击左侧目录浏览案例内容</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleCatalog(header) {
+            const items = header.nextElementSibling;
+            const arrow = header.querySelector('.nav-arrow');
+
+            header.classList.toggle('active');
+            items.classList.toggle('expanded');
+            arrow.classList.toggle('rotated');
+        }
+
+        function toggleSubSection(header) {
+            const items = header.nextElementSibling;
+            const arrow = header.querySelector('.sub-section-arrow');
+
+            header.classList.toggle('active');
+            items.classList.toggle('expanded');
+            arrow.classList.toggle('rotated');
+        }
+
+        // 辅助函数：将字符串形式的 \n, \u000A 等还原为实际的控制字符
+        function unescapeString(str) {
+            if (!str) return '';
+
+            // 1. 处理 Django escapejs 产生的 \u000A, \u000B 等 Unicode 转义序列
+            str = str.replace(/\\u([0-9a-fA-F]{4})/g, function(match, grp) {
+                return String.fromCharCode(parseInt(grp, 16));
+            });
+
+            // 2. 处理普通的转义字符（防止双重转义）
+            str = str.replace(/\\n/g, '\n')
+                     .replace(/\\r/g, '\r')
+                     .replace(/\\t/g, '\t')
+                     .replace(/\\v/g, '\v')
+                     .replace(/\\f/g, '\f')
+                     .replace(/\\"/g, '"')
+                     .replace(/\\\\/g, '\\');
+
+            return str;
+        }
+
+        function showContent(element) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            element.classList.add('active');
+
+            const title = element.getAttribute('data-title');
+            let content = element.getAttribute('data-content');
+
+            // 关键步骤：还原转义字符
+            content = unescapeString(content);
+
+            const contentArea = document.getElementById('content-area');
+
+            if (!content || content.trim() === '') {
+                contentArea.innerHTML = `
+                    <div class="content-display">
+                        <div class="content-title">${title}</div>
+                        <div class="empty-content">暂无内容</div>
+                    </div>
+                `;
+            } else {
+                // 先创建好 HTML 结构
+                contentArea.innerHTML = `
+                    <div class="content-display">
+                        <div class="content-title">${title}</div>
+                        <div class="content-text" id="display-content-box"></div>
+                    </div>
+                `;
+
+                // 使用 innerText 赋值，配合 CSS white-space: pre-wrap 实现完美换行
+                document.getElementById('display-content-box').innerText = content;
+            }
+        }
+    </script>
+</body>
+</html>

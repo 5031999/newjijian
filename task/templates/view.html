@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+{% load static %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>明镜案件质量评查智能辅助系统</title>
+
+<style>
+
+@font-face {
+    font-family: "FZZJ-LongYTJW";
+    src: url("{% static 'task/images/FZZJ-LongYTJW.woff2' %}") format("woff2"),
+         url("{% static 'task/images/FZZJ-LongYTJW.ttf' %}") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #eef1f5;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    overflow-x: hidden;
+}
+
+/* ===== 头部 ===== */
+header {
+    width: 100vw;
+    height: 400px;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 左上角党徽 */
+.party-logo {
+    position: absolute;
+    top: 28px;
+    left: 38px;
+    width: 78px;
+    z-index: 10;
+}
+
+.party-logo img {
+    width: 100%;
+    display: block;
+}
+
+/* 左侧蓝色区域 */
+.header-left {
+    width: 42%;
+    background: #0F4C81;
+    display: flex;
+    align-items: center;
+    padding-left: 60px;
+    position: relative;
+    z-index: 2;
+}
+
+/* 标题整体 */
+.header-content {
+    text-align: left;
+}
+
+/* 标题与明镜Logo同一行 */
+.header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+/* 主标题 */
+.header-title {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 58px;
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* 明镜Logo：跟在标题后面 */
+.mingjing-logo {
+    width: 106px;
+    height: 106px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.22));
+}
+
+/* ===== 右侧图片 ===== */
+.header-right {
+    flex: 1;
+    position: relative;
+    background: url("{% static 'task/images/img1.png' %}") no-repeat center center;
+    background-size: cover;
+}
+
+/* 左蓝右图之间的自然渐变过渡 */
+.header-right::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 340px;
+    height: 100%;
+    background: linear-gradient(
+        to right,
+        #0F4C81 0%,
+        rgba(15,76,129,0.96) 18%,
+        rgba(15,76,129,0.78) 42%,
+        rgba(15,76,129,0.40) 70%,
+        rgba(15,76,129,0) 100%
+    );
+    pointer-events: none;
+}
+
+/* ===== 主体 ===== */
+main {
+    height: calc(100vh - 400px);
+    padding: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 25px;
+}
+
+.column {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 28px;
+    border: 1px solid #e4e7ed;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+}
+
+/* 板块标题 */
+.section-title {
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: #1f3a5f;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+}
+
+.section-title::before {
+    content: "";
+    width: 5px;
+    height: 18px;
+    background-color: #c9a86a;
+    margin-right: 12px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+}
+
+.single-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 25px 15px;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid #e6e8eb;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.card:hover {
+    border-color: #1f3a5f;
+    box-shadow: 0 4px 10px rgba(31,58,95,0.08);
+}
+
+
+/* ===== 法院建筑图标 ===== */
+.icon-court {
+    position: relative;
+    width: 54px;
+    height: 54px;
+}
+
+/* 屋顶 */
+.icon-court::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-bottom: 14px solid #1f3a5f;
+}
+
+/* 建筑主体 */
+.icon-court::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 18px;
+    width: 38px;
+    height: 24px;
+    border: 3px solid #1f3a5f;
+    border-top: none;
+    box-sizing: border-box;
+}
+
+/* 柱子 */
+.icon-court {
+    background:
+        linear-gradient(#1f3a5f, #1f3a5f) 12px 22px / 4px 18px no-repeat,
+        linear-gradient(#1f3a5f, #1f3a5f) 22px 22px / 4px 18px no-repeat,
+        linear-gradient(#1f3a5f, #1f3a5f) 32px 22px / 4px 18px no-repeat,
+        linear-gradient(#1f3a5f, #1f3a5f) 42px 22px / 4px 18px no-repeat;
+}
+
+/* ===== 卷宗资料 ===== */
+.icon-dossier {
+    position: relative;
+}
+
+.icon-dossier::before,
+.icon-dossier::after {
+    content: "";
+    position: absolute;
+    border: 3px solid #1f3a5f;
+    border-radius: 3px;
+    background: transparent;
+}
+
+.icon-dossier::before {
+    width: 26px;
+    height: 34px;
+    left: 10px;
+    top: 10px;
+}
+
+.icon-dossier::after {
+    width: 26px;
+    height: 34px;
+    left: 18px;
+    top: 5px;
+    background: #fafbfc;
+}
+
+/* ===== 评查图标 ===== */
+.icon-review {
+    position: relative;
+}
+
+.icon-review::before {
+    content: "";
+    position: absolute;
+    width: 34px;
+    height: 40px;
+    border: 3px solid #1f3a5f;
+    border-radius: 4px;
+    left: 10px;
+    top: 6px;
+}
+
+.icon-review::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 20px;
+    border-right: 4px solid #1f3a5f;
+    border-bottom: 4px solid #1f3a5f;
+    transform: rotate(45deg);
+    left: 20px;
+    top: 12px;
+}
+
+/* ===== AI智慧问答 ===== */
+/* ===== 法律卷宗（智慧问答） ===== */
+.icon-lawbook {
+    position: relative;
+    width: 54px;
+    height: 54px;
+}
+
+/* 主卷宗 */
+.icon-lawbook::before {
+    content: "";
+    position: absolute;
+    width: 34px;
+    height: 42px;
+    border: 3px solid #1f3a5f;
+    border-radius: 3px;
+    left: 10px;
+    top: 5px;
+}
+
+/* 中间装订线 */
+.icon-lawbook::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 42px;
+    background: #1f3a5f;
+    left: 25px;
+    top: 5px;
+}
+
+/* ===== 系统介绍 ===== */
+.icon-system {
+    position: relative;
+}
+
+.icon-system::before {
+    content: "";
+    position: absolute;
+    width: 42px;
+    height: 30px;
+    border: 3px solid #1f3a5f;
+    border-radius: 4px;
+    left: 6px;
+    top: 7px;
+}
+
+.icon-system::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 4px;
+    background: #1f3a5f;
+    left: 15px;
+    top: 42px;
+    border-radius: 4px;
+}
+
+/* ===== 一键反馈 ===== */
+.icon-feedback {
+    position: relative;
+}
+
+.icon-feedback::before {
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 30px;
+    border: 3px solid #1f3a5f;
+    border-radius: 12px;
+    left: 5px;
+    top: 8px;
+}
+
+.icon-feedback::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-left: 3px solid #1f3a5f;
+    border-bottom: 3px solid #1f3a5f;
+    left: 12px;
+    top: 28px;
+    transform: rotate(-45deg);
+    background: #fafbfc;
+}
+
+
+.icon {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.icon-book::before,
+.icon-book::after {
+    content: "";
+    position: absolute;
+    background-color: #1f3a5f;
+}
+
+.icon-book::before {
+    width: 40px;
+    height: 36px;
+    left: 7px;
+    top: 9px;
+    border-radius: 2px 0 0 2px;
+}
+
+.icon-book::after {
+    width: 4px;
+    height: 36px;
+    left: 27px;
+    top: 9px;
+    background-color: #fff;
+}
+
+.icon-file::before,
+.icon-file::after {
+    content: "";
+    position: absolute;
+    background-color: #1f3a5f;
+}
+
+.icon-file::before {
+    width: 36px;
+    height: 44px;
+    left: 9px;
+    top: 5px;
+    border-radius: 2px;
+}
+
+.icon-file::after {
+    width: 13px;
+    height: 13px;
+    right: 9px;
+    top: 5px;
+    background-color: #fff;
+    border-radius: 0 2px 0 0;
+}
+
+.icon-shield {
+    width: 44px;
+    height: 48px;
+    background-color: #1f3a5f;
+    clip-path: polygon(
+        50% 0%,
+        100% 15%,
+        100% 60%,
+        50% 100%,
+        0% 60%,
+        0% 15%
+    );
+}
+
+.icon-clipboard::before,
+.icon-clipboard::after {
+    content: "";
+    position: absolute;
+    background-color: #1f3a5f;
+}
+
+.icon-clipboard::before {
+    width: 36px;
+    height: 40px;
+    left: 9px;
+    top: 9px;
+    border-radius: 2px;
+}
+
+.icon-clipboard::after {
+    width: 22px;
+    height: 9px;
+    left: 16px;
+    top: 5px;
+    border-radius: 2px 2px 0 0;
+}
+
+/* ===== 法院印章（结果复核） ===== */
+/* ===== 结果复核（卷宗 + 放大镜，更庄严） ===== */
+.icon-audit {
+    position: relative;
+    width: 54px;
+    height: 54px;
+}
+
+/* 文件夹主体（卷宗） */
+.icon-audit::before {
+    content: "";
+    position: absolute;
+    width: 38px;
+    height: 30px;
+    border: 3px solid #1f3a5f;
+    border-radius: 4px;
+    left: 6px;
+    top: 14px;
+    background: transparent;
+}
+
+/* 文件夹标签页 */
+.icon-audit::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 8px;
+    border: 3px solid #1f3a5f;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    left: 10px;
+    top: 6px;
+}
+
+/* 放大镜（复核） */
+.icon-audit {
+    background:
+        radial-gradient(circle at 38px 34px,
+            transparent 6px,
+            #1f3a5f 6px,
+            #1f3a5f 10px,
+            transparent 10px);
+}
+
+.icon-audit::marker {
+    content: "";
+}
+
+.icon-location {
+    width: 36px;
+    height: 44px;
+    background-color: #1f3a5f;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    position: relative;
+}
+
+.icon-location::after {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    background-color: #fff;
+    border-radius: 50%;
+    left: 11px;
+    top: 11px;
+}
+
+.icon-desktop::before,
+.icon-desktop::after {
+    content: "";
+    position: absolute;
+    background-color: #1f3a5f;
+}
+
+.icon-desktop::before {
+    width: 44px;
+    height: 32px;
+    left: 5px;
+    top: 7px;
+    border-radius: 4px 4px 0 0;
+}
+
+.icon-desktop::after {
+    width: 28px;
+    height: 7px;
+    left: 13px;
+    top: 42px;
+    border-radius: 0 0 4px 4px;
+}
+
+
+/* ===== 一键评查（卷宗 + 放大镜） ===== */
+.icon-inspect {
+    position: relative;
+    width: 54px;
+    height: 54px;
+}
+
+/* 卷宗 */
+.icon-inspect::before {
+    content: "";
+    position: absolute;
+    width: 28px;
+    height: 34px;
+    border: 3px solid #1f3a5f;
+    border-radius: 4px;
+    left: 8px;
+    top: 8px;
+}
+
+/* 放大镜 */
+.icon-inspect::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 4px solid #1f3a5f;
+    border-radius: 50%;
+    right: 4px;
+    bottom: 6px;
+    box-sizing: border-box;
+    transform: rotate(45deg);
+    box-shadow: 8px 8px 0 -4px #1f3a5f;
+}
+
+/* 卡片文字 */
+.card span {
+    font-size: 1.45rem;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.card-full {
+    grid-column: span 2;
+}
+
+.function-card-grid {
+    grid-template-columns: 1fr 1fr;
+}
+
+.function-card-grid .card {
+    padding: 25px 15px;
+}
+
+/* ===== 简单响应式适配 ===== */
+@media (max-width: 1400px) {
+    header {
+        height: 380px;
+    }
+
+    main {
+        height: calc(100vh - 380px);
+    }
+
+    .header-title {
+        font-size: 50px;
+    }
+
+    .mingjing-logo {
+        width: 96px;
+        height: 96px;
+    }
+}
+
+@media (max-width: 1200px) {
+    header {
+        height: 360px;
+    }
+
+    main {
+        height: calc(100vh - 360px);
+    }
+
+    .header-left {
+        width: 46%;
+        padding-left: 100px;
+    }
+
+    .header-title {
+        font-size: 44px;
+    }
+
+    .mingjing-logo {
+        width: 86px;
+        height: 86px;
+    }
+
+    .section-title {
+        font-size: 1.45rem;
+    }
+
+    .card span {
+        font-size: 1.35rem;
+    }
+}
+
+@media (max-width: 900px) {
+    header {
+        height: 320px;
+    }
+
+    .header-left {
+        width: 56%;
+        padding-left: 90px;
+    }
+
+    .header-title-row {
+        gap: 14px;
+    }
+
+    .header-title {
+        font-size: 36px;
+    }
+
+    .mingjing-logo {
+        width: 72px;
+        height: 72px;
+    }
+
+    main {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="party-logo">
+        <img src="{% static 'task/images/party-logo__2_-removebg-preview.png' %}" alt="党徽">
+    </div>
+
+    <div class="header-left">
+        <div class="header-content">
+            <div class="header-title-row">
+                <div class="header-title">案件质量评查智能辅助系统</div>
+                <img class="mingjing-logo" src="{% static 'task/images/mingjing-logo.png' %}" alt="明镜Logo">
+            </div>
+        </div>
+    </div>
+
+    <div class="header-right"></div>
+</header>
+
+<main>
+    <div class="column">
+        <div class="section-title">知识区</div>
+        <div class="card-grid">
+            <div class="card"  onclick="location.href='/external_link1/'">
+                <div class="icon icon-court"></div>
+                <span>法规制度</span>
+            </div>
+            <div class="card" onclick="location.href='/external_link2/'">
+                <div class="icon icon-shield"  ></div>
+                <span>评查标准</span>
+            </div>
+            <div class="card card-full" onclick="location.href='/external_link3/'">
+                <div class="icon icon-dossier"></div>
+                <span>通报资料</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="column">
+        <div class="section-title">功能区</div>
+        <div class="card-grid function-card-grid">
+            <div class="card" onclick="location.href='/index/?status=pending'">
+                <div class="icon icon-inspect"></div>
+                <span>一键评查</span>
+            </div>
+            <div class="card" onclick="location.href='/result/'">
+                <div class="icon icon-audit" ></div>
+                <span>结果复核</span>
+            </div>
+            <div class="card card-full" onclick="location.href='/external_link/'">
+                <div class="icon icon-lawbook"></div>
+                <span>智慧问答</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="column single-card">
+        <div class="section-title">管理区</div>
+        <div class="card" onclick="location.href='/system_intro/'">
+            <div class="icon icon-system"></div>
+            <span>系统管理</span>
+        </div>
+        <div class="card" onclick="location.href='/feedback/'">
+            <div class="icon icon-feedback"></div>
+            <span>意见反馈</span>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
